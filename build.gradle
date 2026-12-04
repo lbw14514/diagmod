@@ -35,6 +35,25 @@ repositories {
     mavenCentral()
 }
 
+// 元数据里的 ${...} 占位符在这里展开 版本号与作者只在 gradle.properties 里写一处
+tasks.withType(ProcessResources).configureEach {
+    var replaceProperties = [
+            minecraft_version   : minecraft_version,
+            loader_version_range: loader_version_range,
+            mod_id              : mod_id,
+            mod_version         : mod_version,
+            mod_display_name    : mod_display_name,
+            mod_authors         : mod_authors,
+            mod_license         : mod_license,
+            mod_description     : mod_description
+    ]
+    inputs.properties replaceProperties
+
+    filesMatching(['META-INF/neoforge.mods.toml']) {
+        expand replaceProperties
+    }
+}
+
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
 }
